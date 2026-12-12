@@ -15,6 +15,7 @@ interface NotesInScaleProps {
 }
 export function ScaleInfo(props: NotesInScaleProps) {
   const [playingNote, setPlayingNote] = useState<Note | null>(null);
+  const degrees = props.scale.formula.split(" ");
 
   async function playScale() {
     await startTone();
@@ -48,7 +49,7 @@ export function ScaleInfo(props: NotesInScaleProps) {
 
   return (
     <div className="mb-3">
-      <p>Notes of the selected key on the keyboard.</p>
+      <p>Notes of the selected scale on the keyboard.</p>
       <div className="mb-3">
         <Piano
           highlightedNotes={
@@ -76,7 +77,12 @@ export function ScaleInfo(props: NotesInScaleProps) {
               bg={playingNote && note.equals(playingNote) ? "secondary" : ""}
               text={playingNote && note.equals(playingNote) ? "light" : "dark"}
             >
-              <Card.Header className="text-center">{index + 1}</Card.Header>
+              <Card.Header
+                className={`text-center ${/[♭♯]/.test(degrees[index]) ? "bg-warning bg-opacity-25 text-dark fw-semibold" : ""}`}
+                title="Scale degree relative to the major scale on the same root"
+              >
+                {degrees[index]}
+              </Card.Header>
               <Card.Body className="text-center fw-bold text-truncate px-0">
                 {note.format(false)}
               </Card.Body>
@@ -92,6 +98,22 @@ export function ScaleInfo(props: NotesInScaleProps) {
       >
         <BsPlayFill /> Play scale
       </Button>
+      <section
+        className="mb-4 p-3 bg-light border-start border-3 rounded-end"
+        aria-label={`About ${props.scale.name}`}
+      >
+        <h5 className="fs-6 fw-semibold mb-2">About {props.scale.name}</h5>
+        <p className="small text-secondary lh-lg mb-0">{props.scale.description}</p>
+        <details className="small text-secondary mt-2">
+          <summary>How to read the scale degrees</summary>
+          <p className="lh-lg mt-2 mb-0">
+            The numbers above the notes form the scale formula, relative to the
+            major scale on the same root. ♭ means lower that degree by one
+            semitone (half step), and ♯ means raise it by one semitone. These
+            symbols do not necessarily mean the note name has a flat or sharp.
+          </p>
+        </details>
+      </section>
       {props.scale.chords.length > 0 && (
         <>
           <p>The main chords of the selected key.</p>
